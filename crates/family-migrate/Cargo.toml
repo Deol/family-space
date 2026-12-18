@@ -1,0 +1,17 @@
+[package]
+name = "family-migrate"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+family-core.workspace = true
+family-qbb.workspace = true
+chrono.workspace = true
+kamadak-exif = "0.6"
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true

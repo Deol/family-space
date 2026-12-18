@@ -1,0 +1,5 @@
+id,path,record_id,item_id,position,kind,sha256,bytes,author_id,author_name,quality
+file-90071992547409931,亲宝宝/小宝/2024-02/2024-02-29-000001.jpg,rec-csv-1,item-001,0,photo,0b25c99eeaffc9bffd69ad6b668d291acc0cef7268cbe5281774da53fd6c2eda,7,u-0001,妈妈,platform_export
+file-90071992547409932,亲宝宝/小宝/2024-02/2024-02-29-000002.MOV,rec-csv-1,item-002,1,video,,,u-0001,妈妈,platform_export
+file-90071992547409933,亲宝宝/外婆/2024-02/2024-02-29-000001.jpg,rec-csv-1,item-003,2,photo,,,u-0002,外婆,platform_export
+file-90071992547409934,亲宝宝/小宝/2024-03/2024-03-01-ABC123.m4a,,,3,audio,,,,,unknown

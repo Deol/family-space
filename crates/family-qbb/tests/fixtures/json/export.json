@@ -1,0 +1,30 @@
+{
+  "format": "family-qbb/1",
+  "expected": {"assets": 4, "records": 1, "comments": 3},
+  "assets": [
+    {"id": "file-90071992547409931", "path": "亲宝宝/小宝/2024-02/2024-02-29-000001.jpg", "record_id": "123456789012345678901234567890", "item_id": "item-001", "position": 0, "kind": "photo", "sha256": "0b25c99eeaffc9bffd69ad6b668d291acc0cef7268cbe5281774da53fd6c2eda", "bytes": 7, "author_id": "u-0001", "author_name": "妈妈", "quality": "platform_export", "captured_at": "2024-02-29T10:00:00+08:00"},
+    {"id": "file-90071992547409932", "path": "亲宝宝/小宝/2024-02/2024-02-29-000002.MOV", "record_id": "123456789012345678901234567890", "item_id": "item-002", "position": 1, "kind": "video"},
+    {"id": "file-90071992547409933", "path": "亲宝宝/外婆/2024-02/2024-02-29-000001.jpg", "record_id": "123456789012345678901234567890", "item_id": "item-003", "position": 2, "kind": "photo"},
+    {"id": "file-90071992547409934", "path": "亲宝宝/小宝/2024-03/2024-03-01-ABC123.m4a", "kind": "audio"}
+  ],
+  "records": [
+    {"id": "123456789012345678901234567890", "kind": "post", "text": "周末小记 🧡", "date": "2024-02-29", "published_at": "1719835200000", "updated_at": "2024-03-01 09:00:00", "author_id": "u-0001", "author_name": "妈妈"}
+  ],
+  "comments": [
+    {"id": "c-1", "target_kind": "record", "target_id": "123456789012345678901234567890", "author_id": "u-0001", "author_name": "妈妈", "body": "这天真开心 😀", "time_raw": "2024-02-29T12:00:00+08:00", "replies": [
+      {"id": "c-2", "author_id": "u-0002", "author_name": "外婆", "body": "我也记得那天 [微笑]", "time_raw": "2024-02-29"}
+    ]},
+    {"id": "c-3", "target_kind": "asset", "target_id": "file-90071992547409931", "author_id": "u-0002", "author_name": "外婆", "body": "这一片是我切的 👍🏽", "time_raw": "2024-02-29 12:05:00", "at_ms": 1234, "attachment_id": "att-1"}
+  ],
+  "attachments": [
+    {"id": "att-1", "comment_id": "c-3", "kind": "voice", "path": "亲宝宝/小宝/2024-03/2024-03-01-ABC123.m4a", "body": "语音留言"}
+  ],
+  "reactions": [
+    {"id": "like-1", "target_kind": "record", "target_id": "123456789012345678901234567890", "author_id": "u-0002", "emoji": "❤️"}
+  ],
+  "authors": [
+    {"id": "u-0001", "name": "妈妈", "role": "母亲"},
+    {"id": "u-0002", "name": "外婆"}
+  ],
+  "downloadUrl": "https://cdn.example.com/photo?Signature=do-not-copy"
+}

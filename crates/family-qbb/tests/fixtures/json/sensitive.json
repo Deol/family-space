@@ -1,0 +1,10 @@
+{
+  "format": "family-qbb/1",
+  "records": [
+    {"id": "rec-sec", "text": "见 https://cdn.example.com/photo.jpg?Signature=abcdef&token=SECRET123", "date": "2024-02-29"}
+  ],
+  "comments": [
+    {"id": "c-sec", "target_kind": "record", "target_id": "rec-sec", "author_id": "u-1", "body": "Cookie: sid=ABCDEFG, 之后是 😀 和 Bearer SECRETTOKEN", "time_raw": "2024-02-29"}
+  ],
+  "downloadUrl": "https://cdn.example.com/x?X-Amz-Signature=ZZZ"
+}
