@@ -1,0 +1,127 @@
+[
+  {
+    "id": "fixture-comment-001",
+    "target_kind": "record",
+    "target_id": "fixture-record-001",
+    "author_id": "fixture-author-a",
+    "author_name": "虚构作者甲",
+    "parent_id": null,
+    "body": "第一行👨‍👩‍👧‍👦❤️👍🏽\n第二行 é",
+    "time_raw": "2026-12-18",
+    "updated_at": null,
+    "at_ms": null,
+    "attachment_id": null,
+    "metadata": {
+      "offline_review": {
+        "schema_version": 1,
+        "review_id": "ocr-000001",
+        "origin": "ocr",
+        "evidence": {
+          "file_name": "authorized-offline-fixture.png",
+          "bytes": 12345,
+          "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "pixel_width": 390,
+          "pixel_height": 844,
+          "media_type": "image/png",
+          "image_orientation": 1,
+          "ocr": {
+            "engine": "Apple Vision VNRecognizeTextRequest",
+            "revision": 3,
+            "recognition_level": "accurate",
+            "languages": [
+              "zh-Hans",
+              "en-US"
+            ],
+            "language_correction": true,
+            "reading_order": "top-to-bottom,left-to-right",
+            "bounding_box": {
+              "unit": "normalized",
+              "origin": "bottom-left"
+            }
+          }
+        },
+        "location": {
+          "order": 0,
+          "vision_index": 0,
+          "confidence": 0.987,
+          "box": {
+            "x": 0.08,
+            "y": 0.72,
+            "width": 0.81,
+            "height": 0.06,
+            "unit": "normalized",
+            "origin": "bottom-left"
+          }
+        },
+        "original_text": "第一行👨‍👩‍👧‍👦❤️👍🏽\né",
+        "original_text_utf8_base64": "56ys5LiA6KGM8J+RqOKAjfCfkanigI3wn5Gn4oCN8J+RpuKdpO+4j/CfkY3wn4+9CmXMgQ==",
+        "body_utf8_base64": "56ys5LiA6KGM8J+RqOKAjfCfkanigI3wn5Gn4oCN8J+RpuKdpO+4j/CfkY3wn4+9CuesrOS6jOihjCBlzIE=",
+        "time_precision": {
+          "time_raw": "day",
+          "updated_at": "unknown"
+        },
+        "coverage_confirmed": true,
+        "may_miss": [
+          "虚构样例：截图外、折叠或未加载的评论与回复",
+          "虚构样例：OCR 漏识或误识的文字、emoji、贴图及非文字内容",
+          "目标、作者、父评论、时间精度和回复关系均须人工确认"
+        ],
+        "confirmations": {
+          "target": true,
+          "author": true,
+          "parent": true,
+          "time": true,
+          "emoji": true,
+          "replies": true
+        }
+      }
+    }
+  },
+  {
+    "id": "fixture-comment-003",
+    "target_kind": "record",
+    "target_id": "fixture-record-001",
+    "author_id": "fixture-author-b",
+    "author_name": null,
+    "parent_id": "fixture-comment-001",
+    "body": "虚构回复：已人工补录\n第二行🏳️‍🌈",
+    "time_raw": "2026-12-18T09:30:00+08:00",
+    "updated_at": null,
+    "at_ms": 1234,
+    "attachment_id": null,
+    "metadata": {
+      "fixture": "synthetic",
+      "nested": {
+        "keep": "原样"
+      },
+      "offline_review": {
+        "schema_version": 1,
+        "review_id": "manual-000002",
+        "origin": "manual",
+        "evidence": null,
+        "location": null,
+        "original_text": null,
+        "original_text_utf8_base64": null,
+        "body_utf8_base64": "6Jma5p6E5Zue5aSN77ya5bey5Lq65bel6KGl5b2VCuesrOS6jOihjPCfj7PvuI/igI3wn4yI",
+        "time_precision": {
+          "time_raw": "second",
+          "updated_at": "unknown"
+        },
+        "coverage_confirmed": true,
+        "may_miss": [
+          "虚构样例：截图外、折叠或未加载的评论与回复",
+          "虚构样例：OCR 漏识或误识的文字、emoji、贴图及非文字内容",
+          "目标、作者、父评论、时间精度和回复关系均须人工确认"
+        ],
+        "confirmations": {
+          "target": true,
+          "author": true,
+          "parent": true,
+          "time": true,
+          "emoji": true,
+          "replies": true
+        }
+      }
+    }
+  }
+]

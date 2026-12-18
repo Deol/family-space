@@ -1,6 +1,7 @@
 # Tooling and installer output
 target/
 .nsh/
+.build/
 dist/
 __pycache__/
 *.pyc
