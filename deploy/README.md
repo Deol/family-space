@@ -1,6 +1,6 @@
 # 在 ARM64 NAS 部署
 
-镜像 `family-space:0.1.0-arm64` 含静态链接的 `family-server` 和 `family-migrate`。本地构建的镜像包使用 `docker load` 导入，无需访问外部镜像仓库。目标环境为 ARM64 Linux Docker 和本地持久文件系统。服务默认绑定宿主机回环地址 `127.0.0.1:18080`，由 NAS 上的现有 HTTPS 入口反向代理。公网侧延续 TCP 透传，TLS 私钥留在 NAS。
+镜像 `family-space:0.2.0-arm64` 含静态链接的 `family-server` 和 `family-migrate`。本地构建的镜像包使用 `docker load` 导入，无需访问外部镜像仓库。目标环境为 ARM64 Linux Docker 和本地持久文件系统。服务默认绑定宿主机回环地址 `127.0.0.1:18080`，由 NAS 上的现有 HTTPS 入口反向代理。公网侧延续 TCP 透传，TLS 私钥留在 NAS。
 
 ## 1. 创建持久卷
 
@@ -13,7 +13,7 @@ export FAMILY_GID=10001
 export FAMILY_PORT=18080
 umask 077
 mkdir -p "$FAMILY_ROOT/state" "$FAMILY_ROOT/media" "$FAMILY_ROOT/keys" "$FAMILY_ROOT/inbox" "$FAMILY_ROOT/reports"
-docker load -i family-space-0.1.0-arm64.tar
+docker load -i family-space-0.2.0-arm64.tar
 docker compose config --quiet
 docker compose run --rm admin init
 docker compose up -d server

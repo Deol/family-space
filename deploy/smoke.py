@@ -68,6 +68,25 @@ def smoke(root):
         tool('admin', 'init')
         owner, relative = [tool('admin', 'issue', '--role', role, '--name', name, '--out', '/keys/' + role)[0]
                            for role, name in [('owner', '爸爸'), ('commenter', '外婆👵')]]
+        # Import a separate offline history before testing the older v1 manifest path.
+        notes = root / 'inbox/history.jsonl'
+        later = {'page_kind':'replies','bid':'test','actid':'42','parentId':'parent','total':1,
+                 'list':[{'commentId':'child','uid':'02','commentTime':'1735660800789','content':body}]}
+        page = {'bid':'test','expected':{'assets':1,'comments':2,'records':1},
+                'records':[{'actid':'42','actiTime':'1735660800123','des':'示例🌸','commentCount':2,
+                            'itemList':[{'itemid':'6','data':json.dumps({'fid':'7','path':'flower.mp4'})}],
+                            'commentList':[{'commentId':'parent','uid':'01','commentTime':'2025-01-01T00:00:00.123456789+08:00',
+                                            'content':'留言🎂','replyNum':1}]}]}
+        notes.write_text('\n'.join(json.dumps(x,ensure_ascii=False) for x in [later, page, later]), encoding='utf8')
+        os.chown(notes, uid, gid)
+        notes.chmod(0o600)
+        result, applied = tool('migrate','history','--input','/inbox','--instance','demo-history',
+                               '--evidence','/inbox/history.jsonl','--out','/reports/history','--apply')
+        assert result['linked']['comments'] == 2 and result['duplicates'] == 1
+        assert applied['state'] == 'quarantined' and applied['storage_ok']
+        migrated = json.loads((root / 'reports/history/manifest.json').read_bytes())['sources'][0]
+        assert len(migrated['assets']) == 1 and migrated['records'][0]['date'] == '1735660800123'
+        assert any(m['body']==body and m['parent_id']=='parent' for m in migrated['comments'])
         args = ['import', '--input', '/inbox', '--manifest', '/inbox/sample.json']
         first = tool('migrate', *args)
         second = tool('migrate', *args)
