@@ -1,0 +1,66 @@
+name: family-space
+x-common: &common
+  image: family-space:0.1.0-arm64
+  pull_policy: never
+  platform: linux/arm64
+  user: "${FAMILY_UID:-10001}:${FAMILY_GID:-10001}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777"]
+  pids_limit: 96
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+
+x-state: &state
+  type: bind
+  source: ${FAMILY_ROOT:?set-a-persistent-absolute-path}/state
+  target: /data/state
+  bind: {create_host_path: false}
+x-media: &media
+  type: bind
+  source: ${FAMILY_ROOT:?set-a-persistent-absolute-path}/media
+  target: /data/media
+  bind: {create_host_path: false}
+
+services:
+  server:
+    <<: *common
+    ports: ["127.0.0.1:${FAMILY_PORT:-18080}:8080"]
+    restart: unless-stopped
+    stop_grace_period: 30s
+    volumes:
+      - *state
+      - <<: *media
+        read_only: true
+  admin:
+    <<: *common
+    profiles: [tools]
+    network_mode: none
+    command: ["--help"]
+    volumes:
+      - *state
+      - *media
+      - type: bind
+        source: ${FAMILY_ROOT}/keys
+        target: /keys
+        bind: {create_host_path: false}
+  migrate:
+    <<: *common
+    profiles: [tools]
+    network_mode: none
+    entrypoint: ["/family-migrate", "--root", "/data"]
+    command: ["--help"]
+    volumes:
+      - *state
+      - *media
+      - type: bind
+        source: ${FAMILY_ROOT}/inbox
+        target: /inbox
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${FAMILY_ROOT}/reports
+        target: /reports
+        bind: {create_host_path: false}
