@@ -1,0 +1,8 @@
+{
+  "name": "家庭空间预览",
+  "id": "local.familyspace.review",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "light",
+  "capabilities": { "windows": true, "audio": true }
+}

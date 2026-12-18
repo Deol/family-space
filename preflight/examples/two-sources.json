@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "source": "qbb",
+      "instance": "sample-one",
+      "expected": {"assets": 3, "records": 1, "comments": null},
+      "assets": [
+        {"id":"001", "path":"grapefruit-slice-332-332.jpg", "bytes":18122, "sha256":"d67ab36d79bb8103c204c40a9ba0559238b03c7a7f1d7e85b7f98636c4c8ae52", "kind":"photo"},
+        {"id":"002", "path":"flower.mp4", "bytes":1128375, "sha256":"0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451", "kind":"video"},
+        {"id":"003", "path":"t-rex-roar.mp3", "bytes":39868, "sha256":"41191d0727073bf848bcc8f0bd851d71a0b0058e901abb1c1b236ad327bda52e", "kind":"audio"}
+      ],
+      "records": [{"id":"rec","kind":"post","text":"周末小记","assets":["001","002","003"],"date":"2025-04-12"}],
+      "comments": [
+        {"id":"r", "target_kind":"record", "target_id":"rec", "author_id":"b", "parent_id":"c", "body":"我也记得那天。", "time_raw":"2025-04-13"},
+        {"id":"c", "target_kind":"record", "target_id":"rec", "author_id":"a", "body":"这天真开心。", "time_raw":"2025-04-12"},
+        {"id":"p", "target_kind":"asset", "target_id":"001", "author_id":"a", "body":"这一片是我切的。", "time_raw":null}
+      ]
+    },
+    {
+      "source":"zspace", "instance":"sample-one",
+      "expected":{"assets":1, "records":1, "comments":1},
+      "assets":[{"id":"001", "path":"grapefruit-slice-332-332.jpg", "bytes":18122, "sha256":"d67ab36d79bb8103c204c40a9ba0559238b03c7a7f1d7e85b7f98636c4c8ae52", "kind":"photo"}],
+      "records":[{"id":"rec", "kind":"growth_day", "text":"尝试新口味", "assets":["001"], "date":"20250412"}],
+      "comments":[{"id":"c", "target_kind":"record", "target_id":"rec", "author_id":"b", "body":"第一次尝西柚。", "time_raw":"2025-04-12"}]
+    }
+  ]
+}
