@@ -21,6 +21,8 @@ pub struct Counts {
 pub struct Source {
     pub source: String,
     pub instance: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope_hash: Option<String>,
     #[serde(default)]
     pub expected: Counts,
     #[serde(default)]

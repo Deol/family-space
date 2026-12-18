@@ -17,7 +17,7 @@
 | [native](native/App.tsx) | NSH TSX 原生页面，AppKit、Win32、UIKit、Android Views 共用交互逻辑 |
 | [preflight](preflight/examples/two-sources.json) | 原型时期的只读预检器与公开示例，独立于当前 Cargo workspace。正式迁移使用 `family-migrate` |
 
-[数据字段与保真规则](docs/storage.md) · [迁移操作手册](docs/migration.md) · [部署指南](deploy/README.md)
+[历史评论自动合并和 REA 证据](docs/qbb-history.md) · [数据字段与保真规则](docs/storage.md) · [迁移操作手册](docs/migration.md) · [部署指南](deploy/README.md)
 
 ## 本机试跑
 

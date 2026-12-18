@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 mod builder;
 mod csv;
+pub mod history;
 mod inventory;
 mod json;
 mod util;
@@ -19,7 +20,7 @@ use builder::Builder;
 use util::Gaps;
 
 /// 按 CONTRACT 暴露的唯一入口。`metadata` 为 `None` 时只清点媒体。
-pub fn prepare(root: &Path, instance: &str, metadata: Option<&Path>) -> Result<Manifest> {
+fn inventory_builder(root: &Path, instance: &str) -> Result<Builder> {
     let instance = instance.trim();
     if instance.is_empty()
         || instance.chars().any(char::is_control)
@@ -27,6 +28,9 @@ pub fn prepare(root: &Path, instance: &str, metadata: Option<&Path>) -> Result<M
         || instance.contains('\\')
     {
         bail!("实例代号不能为空、含控制字符或路径分隔符");
+    }
+    if root.is_symlink() {
+        bail!("媒体根目录不接受符号链接");
     }
     let root = root
         .canonicalize()
@@ -39,6 +43,11 @@ pub fn prepare(root: &Path, instance: &str, metadata: Option<&Path>) -> Result<M
     let inventory = inventory::scan(&root, &mut gaps)?;
     let mut builder = Builder::new(instance, inventory);
     builder.gaps = gaps;
+    Ok(builder)
+}
+
+pub fn prepare(root: &Path, instance: &str, metadata: Option<&Path>) -> Result<Manifest> {
+    let mut builder = inventory_builder(root, instance)?;
     match metadata {
         None => builder.gaps.add(
             "metadata_absent",

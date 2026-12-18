@@ -214,6 +214,7 @@ pub fn export(root: &Path, cid: &str, out: &Path) -> Result<()> {
     let mut s = Source {
         source,
         instance,
+        scope_hash: last["scope_hash"].as_str().map(str::to_owned),
         expected: serde_json::from_value::<Counts>(last["expected"].clone())?,
         skipped: last["skipped"].as_u64().unwrap_or(0),
         gaps: gaps(&c, last["run"].as_str().context("missing run")?)?,

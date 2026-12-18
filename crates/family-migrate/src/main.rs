@@ -23,6 +23,27 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
+    /// 合并指定宝宝空间的只读 SQLite、JSON 及 JSONL 页，生成可对账的迁移包
+    History {
+        /// 只读媒体目录。没有媒体时使用一个空目录
+        #[arg(long)]
+        input: PathBuf,
+        /// 目标库中稳定的匿名来源代号
+        #[arg(long)]
+        instance: String,
+        /// 默认识别唯一空间。存在多个宝宝空间时提供源 ID，不能用昵称代替
+        #[arg(long)]
+        bid: Option<String>,
+        /// 一致的本地来源快照，可以多次指定
+        #[arg(long, required = true)]
+        evidence: Vec<PathBuf>,
+        /// 新输出目录，保存清单和逐项差异，不写入源目录
+        #[arg(long)]
+        out: PathBuf,
+        /// 同时导入已初始化的本地实例，保持隔离，不自动发布
+        #[arg(long)]
+        apply: bool,
+    },
     /// 从只读媒体目录生成临时来源清单，不推断评论
     Scan {
         #[arg(long)]
@@ -169,6 +190,15 @@ fn report(s: &Source) {
     );
 }
 
+fn check_paths(root: &Path, input: &Path) -> Result<()> {
+    for dir in [root.join("media"), root.join("state")] {
+        if input.starts_with(&dir) || dir.starts_with(input) {
+            bail!("只读来源必须与应用数据卷隔离");
+        }
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let root = || {
@@ -177,6 +207,71 @@ fn main() -> Result<()> {
             .context("请用 --root 指定已初始化的存储目录")
     };
     match cli.action {
+        Action::History {
+            input,
+            instance,
+            bid,
+            evidence,
+            out,
+            apply,
+        } => {
+            ensure!(!input.is_symlink(), "不接受符号链接媒体目录");
+            let input = input.canonicalize()?;
+            let parent = out
+                .parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .unwrap_or(Path::new("."))
+                .canonicalize()?;
+            ensure!(
+                !out.try_exists()? && !out.is_symlink() && !parent.starts_with(&input),
+                "输出必须是媒体目录外的新目录"
+            );
+            let target = if apply {
+                let root = root()?.canonicalize()?;
+                check_paths(&root, &input)?;
+                ensure!(
+                    !parent.starts_with(root.join("state"))
+                        && !parent.starts_with(root.join("media")),
+                    "报告不能写入数据库或媒体卷"
+                );
+                let c = family_core::open(&root)?;
+                ensure!(!c.prepare("SELECT 1 FROM collections WHERE source='qbb' AND instance=? AND state='published'")?.exists([instance.trim()])?,"请先隔离已发布集合");
+                Some(root)
+            } else {
+                None
+            };
+            let bid = match bid {
+                Some(id) => id,
+                None => family_qbb::history::unique_space(&evidence)?,
+            };
+            let mut result = family_qbb::history::collect(&input, &instance, &bid, &evidence)?;
+            let s = &mut result.manifest.sources[0];
+            for asset in &mut s.assets {
+                clocks::enrich(&input, asset)?;
+            }
+            let staging = tempfile::Builder::new()
+                .prefix(".history-")
+                .tempdir_in(&parent)?;
+            save_json(&staging.path().join("gaps.json"), &s.gaps)?;
+            save_json(&staging.path().join("coverage.json"), &result.report)?;
+            save_json(&staging.path().join("manifest.json"), &result.manifest)?;
+            fs::rename(staging.path(), &out)?;
+            storage::sync_dir(&parent)?;
+            let mut summary = result.report;
+            summary.as_object_mut().unwrap().remove("differences");
+            println!("{summary}");
+            if let Some(target) = target {
+                let stored = import::run(&target, &input, &result.manifest.sources[0], false)?;
+                let cid = stored["collection"].as_str().context("缺少目标集合")?;
+                let audit = archive::audit(&target, cid, Some(&out.join("storage-gaps.json")))?;
+                save_json(&out.join("audit.json"), &audit)?;
+                println!(
+                    "{}",
+                    json!({"collection":cid,"storage_ok":audit["storage_ok"],"state":stored["state"],"added":stored["added"]})
+                );
+                ensure!(audit["storage_ok"] == true, "落盘回读失败");
+            }
+        }
         Action::Scan {
             input,
             source,
@@ -201,11 +296,7 @@ fn main() -> Result<()> {
         Action::Import { input, manifest } => {
             let root = root()?.canonicalize()?;
             let input = input.canonicalize()?;
-            for dir in [root.join("media"), root.join("state")] {
-                if input.starts_with(&dir) || dir.starts_with(&input) {
-                    bail!("只读来源必须与应用数据卷隔离")
-                }
-            }
+            check_paths(&root, &input)?;
             for s in &load(&manifest)?.sources {
                 println!("{}", import::run(&root, &input, s, false)?);
                 io::stdout().flush()?;

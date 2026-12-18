@@ -140,6 +140,19 @@ pub fn run(root: &Path, from: &Path, s: &Source, check: bool) -> Result<Value> {
         params![s.source, s.instance],
         |r| r.get(0),
     )?;
+    ensure!(
+        s.scope_hash
+            .as_ref()
+            .is_none_or(|s| family_core::hex_id(s, 64)),
+        "来源绑定字段无效"
+    );
+    let previous:Option<Option<String>>=tx.query_row("SELECT json_extract(result_json,'$.scope_hash') FROM import_runs WHERE collection_id=?1 AND state='done' ORDER BY rowid DESC LIMIT 1",[&cid],|r|r.get(0)).optional()?;
+    if let Some(old) = previous {
+        ensure!(
+            old == s.scope_hash,
+            "该实例代号已绑定另一空间或无空间标识的旧清单，请分别存放"
+        );
+    }
     tx.execute("INSERT INTO import_runs(id,collection_id,manifest_hash,started_at,state,expected_json,skipped) VALUES (?1,?2,?3,?4,'running',?5,?6)",params![run,cid,manifest_hash,started,serde_json::to_string(&s.expected)?,s.skipped])?;
     tx.commit()?;
     let result = (|| -> Result<Value> {
@@ -174,6 +187,8 @@ pub fn run(root: &Path, from: &Path, s: &Source, check: bool) -> Result<Value> {
             types.push(mime);
         }
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let changed:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM import_runs WHERE collection_id=?1 AND state='done' AND json_extract(result_json,'$.scope_hash') IS NOT ?2)",params![cid,s.scope_hash],|r|r.get(0))?;
+        ensure!(!changed, "该集合已被并发绑定到另一来源");
         let mut assets = index(&tx, &cid, "assets")?;
         let mut records = index(&tx, &cid, "records")?;
         let mut comments = index(&tx, &cid, "comments")?;
@@ -310,7 +325,7 @@ pub fn run(root: &Path, from: &Path, s: &Source, check: bool) -> Result<Value> {
         }
         let counts =
             json!({"assets":assets.len(),"records":records.len(),"comments":comments.len()});
-        let result = json!({"check_only":check,"collection":cid,"state":state,"run":run,"objects_copied":copied,"bytes_copied":bytes,"added":{"assets":added[0],"records":added[1],"comments":added[2]},"input":{"assets":s.assets.len(),"records":s.records.len(),"comments":s.comments.len()},"totals":counts,"expected":s.expected,"gaps":gaps.len(),"skipped":s.skipped});
+        let result = json!({"check_only":check,"collection":cid,"state":state,"run":run,"objects_copied":copied,"bytes_copied":bytes,"added":{"assets":added[0],"records":added[1],"comments":added[2]},"input":{"assets":s.assets.len(),"records":s.records.len(),"comments":s.comments.len()},"totals":counts,"expected":s.expected,"gaps":gaps.len(),"skipped":s.skipped,"scope_hash":s.scope_hash});
         tx.execute(
             "UPDATE import_runs SET state='done',finished_at=?2,result_json=?3 WHERE id=?1",
             params![run, now(), result.to_string()],

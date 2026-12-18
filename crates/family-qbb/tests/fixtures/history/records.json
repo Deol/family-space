@@ -1,0 +1,22 @@
+{
+  "bid": "sample-001",
+  "expected": {"records": 1, "comments": 2, "assets": 3},
+  "records": [
+    {
+      "actid": "000042",
+      "des": "周末的三件小事 🌸",
+      "actiTime": 1744427520123,
+      "createTime": "2025-04-12T11:12:04+08:00",
+      "updateTime": "2025-04-12T11:13:00+08:00",
+      "itemList": [
+        {"itemid":"p", "data":{"fid":"p01", "path":"grapefruit-slice-332-332.jpg"}},
+        {"itemid":"v", "data":"{\"fid\":\"v02\",\"path\":\"flower.mp4\"}"},
+        {"itemid":"a", "fid":"a03", "path":"t-rex-roar.mp3"}
+      ],
+      "commentCount": 2,
+      "commentList": [
+        {"commentId": "58", "uid": "u1", "nickName":"爸爸", "content":"这朵花开了 🌻", "commentTime":"2025-04-12T11:12:13.456789+08:00", "replyNum":1, "hasReplyMore":true}
+      ]
+    }
+  ]
+}

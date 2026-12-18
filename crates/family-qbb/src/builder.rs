@@ -1505,6 +1505,7 @@ impl Builder {
             sources: vec![Source {
                 source: "qbb".to_string(),
                 instance: self.instance,
+                scope_hash: None,
                 expected: Counts {
                     assets: self.expected[0],
                     records: self.expected[1],
