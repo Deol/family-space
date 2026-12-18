@@ -41,6 +41,12 @@ secrets/
 reports/
 exports/
 private/
+qbb-live-data/
+walk.sqlite*
+coverage.json
+gaps.json
+storage-gaps.json
+audit.json
 imports/
 manifest.json
 *.jsonl

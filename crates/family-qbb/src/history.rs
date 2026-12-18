@@ -46,6 +46,8 @@ struct Observations {
     snapshots: usize,
     pages_continue: bool,
     pages_end: bool,
+    ui_records: BTreeMap<String, u64>,
+    ui_mode: Option<bool>,
 }
 
 fn clean_id(id: String) -> Result<String> {
@@ -437,6 +439,48 @@ impl Observations {
             self.scoped_out += 1;
             return Ok(());
         }
+        let ui = util::opt_str(row, &["origin"])?.as_deref() == Some("android_visible_ui");
+        ensure!(
+            self.ui_mode.replace(ui).is_none_or(|old| old == ui),
+            "界面观察与平台结构化历史应分开核对"
+        );
+        if ui {
+            ensure!(
+                bid.starts_with("ui-") && row.get("expected").is_none(),
+                "界面读取无法声明平台总数"
+            );
+            let observed = row
+                .get("observed_at")
+                .and_then(Value::as_u64)
+                .context("缺少界面读取时间")?;
+            let records = items(row, &["records"])?;
+            ensure!(
+                records.len() == 1 && row.len() == 5 && row.contains_key("issues"),
+                "需要原始界面观察格式"
+            );
+            let record = object(&records[0])?;
+            let id = clean_id(util::req_str(record, ACT, "界面记录代号")?)?;
+            ensure!(
+                id.starts_with("ui-") && self.ui_records.insert(id.clone(), observed).is_none(),
+                "界面记录代号冲突"
+            );
+            self.gaps.add(
+                "visible_ui_unverified",
+                "record",
+                &id,
+                "仅从当前账号界面读到，标识为本地位置代号，未核实远端完整性、原始时刻和回复归属",
+            );
+            for issue in items(row, &["issues"])? {
+                let code = issue
+                    .as_str()
+                    .filter(|s| {
+                        s.len() <= 64 && s.bytes().all(|c| c.is_ascii_lowercase() || c == b'_')
+                    })
+                    .context("界面缺口格式不合法")?;
+                self.gaps
+                    .add(&format!("ui_{code}"), "record", &id, "原始页面存在待核对项");
+            }
+        }
         if let Some(expected) = util::field(row, &["expected"])? {
             for k in ["records", "comments", "assets"] {
                 count(&mut self.counts, k, util::opt_int(object(expected)?, &[k])?)?;
@@ -596,6 +640,10 @@ pub fn collect(root: &Path, instance: &str, bid: &str, files: &[PathBuf]) -> Res
         !data.records.is_empty() || !data.comments.is_empty(),
         "在所选空间未找到可用记录或已关联留言，下载表和本地待发队列不足以重建历史"
     );
+    ensure!(
+        data.ui_records.is_empty() || (instance == bid && data.snapshots == 0),
+        "界面采集需单独使用 ui- 开头的同名实例，不能混用快照"
+    );
     data.finish(inventory_builder(root, instance)?, bid)
 }
 
@@ -700,6 +748,10 @@ impl Observations {
             if let Some(r) = b.records.get_mut(id) {
                 r.metadata["source_clocks"] =
                     json!(self.clock_evidence.get(&("record", id.clone())));
+                if let Some(t) = self.ui_records.get(id) {
+                    r.metadata["visible_ui"] =
+                        json!({"observed_at":t,"provisional_id":true,"remote_verified":false});
+                }
             }
         }
         for (id, row) in &self.comments {
@@ -707,6 +759,10 @@ impl Observations {
             if let Some(c) = b.comments.get_mut(id) {
                 c.metadata["source_clocks"] =
                     json!(self.clock_evidence.get(&("comment", id.clone())));
+                if let Some(t) = self.ui_records.get(&c.target_id) {
+                    c.metadata["visible_ui"] =
+                        json!({"observed_at":t,"provisional_id":true,"reply_link_verified":false});
+                }
             }
         }
         for (key, n) in &self.counts {
